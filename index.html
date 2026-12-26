@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghicește mesajul</title>
+<meta name="description" content="Ghicește mesajul literă cu literă și salvează cartea!">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd21f,#2b1a5e);--desk:light-dark(#f08a24,#1b0f40);--ink:light-dark(#1d1235,#ffe680);--key:light-dark(#fff3c4,#3d2a7a);--line:#1d1235}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 16px/1.3 "Dela Gothic One","Arial Black",Impact,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#scene{flex:1 1 190px;min-height:170px;width:100%;display:block;overflow:visible}
+.o{stroke:var(--line);stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+#scene g{transform-box:view-box}
+.hand{transform:translateY(calc(-215px + var(--m,0)*30px));transition:transform .45s cubic-bezier(.3,1.6,.6,1)}
+.idle{animation:idle 2.4s ease-in-out infinite}
+.book{transform-origin:300px 440px}
+.boom{opacity:0;transform-origin:300px 300px}
+.pupil{transition:transform .3s}
+.shut,.sad,.sweat{opacity:0}
+.scared .pupil{transform:translateY(-11px)}
+.scared .sad,.scared .sweat{opacity:1}
+.scared .smile{opacity:0}
+.hop .book{animation:hop .4s}
+.lost .hand{transform:translateY(8px);transition:transform .16s cubic-bezier(.8,0,1,.6)}
+.lost .idle{animation:none}
+.lost .book{animation:squash .7s .15s}
+.lost .boom{animation:boom .7s .15s}
+.lost .open,.lost .smile,.lost .sad,.lost .sweat{opacity:0}
+.lost .shut{opacity:1}
+.won .hand{transform:translateY(-520px);transition:transform .7s ease-in}
+.won .book{animation:hop .5s 5}
+.won .pupil{transform:none}
+.won .sad,.won .sweat{opacity:0}
+.won .smile{opacity:1}
+@keyframes idle{50%{transform:translateY(-9px) rotate(1.5deg)}}
+@keyframes hop{40%{transform:translateY(-34px) rotate(-3deg)}85%{transform:scale(1.05,.92)}}
+@keyframes squash{12%{transform:scale(1.18,.68)}40%{transform:scale(.96,1.05)}70%{transform:scale(1.03,.96)}}
+@keyframes boom{0%{opacity:0;transform:scale(.6)}12%,60%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+main{position:relative;background:var(--desk);padding:10px 16px max(18px,env(safe-area-inset-bottom,0px));display:grid;gap:12px;justify-items:center;text-align:center}
+h1{margin:0;font-weight:400;font-size:clamp(17px,4.6vw,26px);line-height:1.15}
+#word{display:flex;flex-wrap:wrap;justify-content:center;gap:8px clamp(18px,4.5vw,36px);font-size:clamp(26px,7vw,46px);line-height:1.25}
+#word>span{display:flex;gap:.08em}
+#word b{font-weight:400;width:1.08em;border-bottom:4px solid var(--ink);min-height:1.35em}
+#word b.p{border-color:transparent;width:.5em}
+#word b.miss{background:var(--ink);color:var(--desk);border-radius:6px}
+#word b.new{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.25)}}
+#msg{margin:0;min-height:1.3em}
+#pad{display:grid;width:100%;max-width:760px}
+#pad>*{grid-area:1/1}
+#keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#keys button{height:44px;border-radius:10px;background:var(--key);font-size:18px;padding:0}
+#keys button:active{transform:translateY(2px)}
+#keys .hit{background:#2f6bff;color:#fff;cursor:default}
+#keys .no{background:none;opacity:.55;text-decoration:line-through 3px;cursor:default}
+#again{align-self:center;justify-self:center;min-height:56px;padding:0 30px;border-radius:14px;background:#2f6bff;color:#fff;font-size:20px}
+.end #keys{visibility:hidden}
+main:not(.end) #again{visibility:hidden}
+@media(min-width:680px){#keys{grid-template-columns:repeat(13,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="30 -110 540 575" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <rect x="-3000" y="425" width="6600" height="60" fill="var(--desk)"/>
+  <path d="M-3000 425H3600" class="o"/>
+  <ellipse cx="312" cy="452" rx="190" ry="11" fill="#1d1235" opacity=".3"/>
+  <g class="boom" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round">
+    <path d="M92 300 40 284M100 246 58 212M94 356 42 372M508 300 560 284M500 246 542 212M506 356 558 372"/>
+  </g>
+  <g class="book">
+    <path class="o" fill="#fff6dc" d="M138 400H470V438H138Z"/>
+    <path d="M150 412H466M150 425H466" stroke="#c9b98a" stroke-width="4"/>
+    <path class="o" fill="#e8322b" d="M150 288H470Q482 288 482 300V402H150Q122 402 122 420T150 440H482V450H146Q112 450 112 416V326Q112 288 150 288Z"/>
+    <path d="M150 292V400" stroke="#a91a1d" stroke-width="9"/>
+    <g class="open">
+      <circle class="o" cx="258" cy="332" r="27" fill="#fff"/>
+      <circle class="o" cx="350" cy="332" r="27" fill="#fff"/>
+      <g class="pupil" fill="#1d1235"><circle cx="258" cy="336" r="10"/><circle cx="350" cy="336" r="10"/></g>
+    </g>
+    <path class="o smile" fill="none" d="M280 372q24 20 48 0"/>
+    <path class="o sad" fill="none" d="M276 382q7-11 14 0t14 0 14 0 14 0"/>
+    <g class="shut" fill="none">
+      <path class="o" d="M238 318 276 334 238 350M370 318 332 334 370 350"/>
+      <ellipse class="o" cx="304" cy="376" rx="19" ry="12" fill="#1d1235"/>
+    </g>
+    <path class="sweat" d="M428 306q-15 22 0 27 15-5 0-27Z" fill="#7fd6ff" stroke="#1d1235" stroke-width="5"/>
+  </g>
+  <g class="hand"><g class="idle">
+    <path class="o" fill="#2f6bff" d="M226-900H386V62H226Z"/>
+    <path d="M362-900V58" stroke="#1d47bd" stroke-width="30"/>
+    <path class="o" fill="#fff" d="M212 40H400V84H212Z"/>
+    <path class="o" fill="#ffb58a" d="M238 84H374C384 112 398 124 420 142L462 178C486 200 460 230 434 214L398 192V262C398 290 360 290 358 264V276C356 304 318 304 316 278V282C314 308 276 308 274 280V266C272 292 234 290 234 262V160C232 130 238 110 238 84Z"/>
+    <path class="o" fill="none" d="M274 268V206M316 270V200M358 262V206"/>
+    <path d="M247 252q7-9 14 0M288 270q7-9 14 0M330 266q7-9 14 0M371 252q7-9 14 0" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g></g>
+</svg>
+<main id="game">
+  <h1>Ghicește mesajul și salvează cartea!</h1>
+  <div id="word" role="img"></div>
+  <p id="msg" role="status"></p>
+  <div id="pad">
+    <div id="keys"></div>
+    <button id="again">Încă o dată</button>
+  </div>
+</main>
+<script>
+{
+  const TEXT = 'Pune mâna și învață!'; // change the hidden message here
+  const MAX = 7;                        // wrong letters allowed
+  const $ = id => document.getElementById(id);
+  // ă, â -> a; î -> i; ș -> s; ț -> t
+  const plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const isLetter = c => /[a-z]/.test(plain(c));
+  const need = [...new Set([...TEXT].filter(isLetter).map(plain))];
+  const scene = $('scene'), game = $('game');
+  let used = [];
+
+  $('keys').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button data-c="${c.toLowerCase()}">${c}</button>`).join('');
+
+  function draw(last) {
+    const wrong = used.filter(c => !need.includes(c)).length;
+    const won = need.every(c => used.includes(c)), lost = wrong >= MAX;
+    $('word').innerHTML = TEXT.split(' ').map(w => '<span>' + [...w].map(c => {
+      if (!isLetter(c)) return `<b class="p">${c}</b>`;
+      const p = plain(c), got = used.includes(p);
+      return `<b class="${got ? (p === last ? 'new' : '') : lost ? 'miss' : ''}">${got || lost ? c : ''}</b>`;
+    }).join('') + '</span>').join('');
+    $('word').setAttribute('aria-label', [...TEXT].map(c => !isLetter(c) || lost || used.includes(plain(c)) ? c : '_').join(' '));
+    for (const b of $('keys').children) {
+      const c = b.dataset.c, u = used.includes(c);
+      b.className = u ? (need.includes(c) ? 'hit' : 'no') : '';
+      b.disabled = u;
+    }
+    $('msg').textContent = won ? 'Ai ghicit! Acum fă exact ce scrie.'
+      : lost ? 'Poc! Măcar acum știi ce scrie.'
+      : wrong === MAX - 1 ? 'Ultima șansă!'
+      : `Greșeli: ${wrong} din ${MAX}`;
+    scene.style.setProperty('--m', wrong);
+    scene.classList.toggle('scared', wrong >= 3);
+    scene.classList.toggle('won', won);
+    scene.classList.toggle('lost', lost);
+    game.classList.toggle('end', won || lost);
+    return won || lost;
+  }
+
+  function guess(c) {
+    if (game.classList.contains('end') || used.includes(c)) return;
+    used.push(c);
+    scene.classList.remove('hop');
+    if (need.includes(c)) { void scene.getBoundingClientRect(); scene.classList.add('hop'); }
+    if (draw(c)) $('again').focus({ preventScroll: true });
+  }
+
+  $('keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) guess(b.dataset.c); });
+  $('again').addEventListener('click', () => { used = []; scene.classList.remove('hop'); draw(); });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey) return;
+    const c = plain(e.key);
+    if (/^[a-z]$/.test(c)) guess(c);
+  });
+  draw();
+}
+</script>
+</body>
+</html>
